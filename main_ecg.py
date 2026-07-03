@@ -25,18 +25,10 @@ def get_args():
                         help='Leads configuration for student training (e.g. 1 or 3 for lead-missing scenarios)')
     
     ## 消融实验核心设置 (Ablation Settings)
-    parser.add_argument('--ablation_odd', type=str, default='none', choices=['none', 'a1', 'a2', 'a3', 'a4'],
-                        help='Odd layers component ablation:\n'
-                             'none/a1: Full LSConv (LKP + SKA)\n'
-                             'a2: Static Aggregation (LKP + Static-DWConv)\n'
-                             'a3: Static Perception (Static-LargeConv + SKA)\n'
-                             'a4: Homogeneous-Stacking (Stacked StdConv 3x3)\n')
-    parser.add_argument('--ablation_even', type=str, default='none', choices=['none', 'b0', 'b1', 'b2', 'b3'],
-                        help='Even layers/Prior components ablation:\n'
-                             'none/b0: Full LSNet (LSConv + RepVGGDW + SE)\n'
-                             'b1: Homogeneous-LS (LSConv + LSConv stacked)\n'
-                             'b2: w/o RepVGG (LSConv + DWConv 3x3 + SE)\n'
-                             'b3: w/o SE (LSConv + RepVGGDW)\n')
+    parser.add_argument('--ablation_odd', type=str, default='none', choices=['none', 'a1', 'a2', 'a3'],
+                        help='Odd layers component ablation')
+    parser.add_argument('--ablation_even', type=str, default='none', choices=['none', 'b1', 'b2', 'b3'],
+                        help='Even layers/Prior components ablation')
 
     ## 路径与环境设定 (Paths & Environment Settings)
     parser.add_argument('--root', type=str, default='/home/xcy/zy/LSTrans', 
@@ -77,54 +69,9 @@ def get_args():
     args = parser.parse_args()
     return args
 
-def run_single_fold_experiment(args):
-    setup_seed(args.seed)
-    all_results = {}
-    
-    # 动态获取消融后缀
-    ablation_suffix = ""
-    if args.ablation_odd != 'none':
-        ablation_suffix += f"_odd_{args.ablation_odd}"
-    if args.ablation_even != 'none':
-        ablation_suffix += f"_even_{args.ablation_even}"
-
-    print("\n" + "="*50)
-    print("      LSNet Single-Fold Experiment Execution      ")
-    print("="*50)
-    print(f"Mode         : {args.mode}")
-    print(f"Teacher FT   : {args.ranklist}")
-    print(f"Student Leads: {args.leads_for_student}")
-    print(f"Ablation Odd : {args.ablation_odd}")
-    print(f"Ablation Even: {args.ablation_even}")
-    print(f"Learning Rate: {args.learning_rate}")
-    print(f"GPU Device   : {args.device}")
-    print("="*50 + "\n")
-
-    for i in range(len(args.ftdata_list)):
-        args.ft_dataset = args.ftdata_list[i]
-        args.num_class = args.numclass_list[i]
-        
-        print(f">> Dataset: {args.ft_dataset} | num_class: {args.num_class}")
-        results = train_student(args, fold_idx=0)
-        all_results[args.ft_dataset] = results
-        torch.cuda.empty_cache()
-
-    results_save_dir = os.path.join(args.root, 'results')
-    os.makedirs(results_save_dir, exist_ok=True)
-    
-    timestamp = datetime.datetime.now().strftime("%m%d_%H%M")
-    save_filename = f"SingleFold_{args.mode}_{args.ranklist}_leads{args.leads_for_student}{ablation_suffix}_seed{args.seed}_{timestamp}.json"
-    save_path = os.path.join(results_save_dir, save_filename)
-    
-    with open(save_path, 'w') as f:
-        json.dump(all_results, f, indent=4, default=lambda x: x.tolist() if hasattr(x, 'tolist') else x)
-        
-    print(f"\n[Success] Experiment results saved to: {save_path}")
-
 def run_kfold_experiment(args):
     setup_seed(args.seed)
-    
-    # 动态获取消融后缀
+
     ablation_suffix = ""
     if args.ablation_odd != 'none':
         ablation_suffix += f"_odd_{args.ablation_odd}"
@@ -145,7 +92,21 @@ def run_kfold_experiment(args):
     for i in range(len(args.ftdata_list)):
         args.ft_dataset = args.ftdata_list[i]
         args.num_class = args.numclass_list[i]
-        print(f">> Dataset: {args.ft_dataset} | Total classes: {args.num_class}")
+
+        if args.ft_dataset == 'WFDB_Ga':
+            args.kd_temperature = 5.0
+            args.kd_alpha = 0.7
+        elif args.ft_dataset == 'WFDB_PTBXL':
+            args.kd_temperature = 2.0
+            args.kd_alpha = 0.7
+        elif args.ft_dataset == 'WFDB_ChapmanShaoxing':
+            args.kd_temperature = 2.0
+            args.kd_alpha = 0.9
+        # 动态获取消融后缀
+        kd_suffix = ""
+        if args.mode in ['homo', 'hetero']:
+            kd_suffix = f"_T{args.kd_temperature}_alpha{args.kd_alpha}"
+        print(f">> Dataset: {args.ft_dataset} | Total classes: {args.num_class} | KD T: {args.kd_temperature} | KD alpha: {args.kd_alpha}")
         
         all_fold_results = []
         for fold in range(args.kfold):
@@ -165,8 +126,9 @@ def run_kfold_experiment(args):
 
         results_save_dir = os.path.join(args.root, 'results')
         os.makedirs(results_save_dir, exist_ok=True)
-        save_path = os.path.join(results_save_dir, f"KFold_{args.mode}_{args.ranklist}_leads{args.leads_for_student}{ablation_suffix}_{args.ft_dataset}.json")
-        
+        timestamp = datetime.datetime.now().strftime("%m%d_%H%M")
+        save_filename = f"KFold_{args.mode}_{args.ranklist}_leads{args.leads_for_student}{ablation_suffix}{kd_suffix}_{args.ft_dataset}_seed{args.seed}_{timestamp}.json"
+        save_path = os.path.join(results_save_dir, save_filename)
         with open(save_path, 'w') as f:
             json.dump(final_metrics, f, indent=4)
             
@@ -181,4 +143,4 @@ if __name__ == '__main__':
     if args.kfold:
         run_kfold_experiment(args)
     else:
-        run_single_fold_experiment(args)
+        print("[Error] K-Fold count must be greater than 0.")

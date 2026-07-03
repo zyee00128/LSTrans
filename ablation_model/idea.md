@@ -213,8 +213,8 @@ $$ \mathcal{L}_{total} = \alpha \mathcal{L}_{hard} + \beta \mathcal{L}_{soft} + 
         *   画出各层感受野覆盖范围的变化曲线。
         *   **证据：** 论证 LSNet 的交替结构呈现“阶梯式”扩大，在浅层（LSConv）进行全局上下文的 coarse-grained 建模，在深层（RepVGGDW+SE）进行 fine-grained 的局部形态修复。这种“粗细结合”的 ERF 扩展轨迹，是实现高性能的关键。
 
-*   **可视化方法：特征流形分布 (t-SNE Manifold Progression)**
+<!-- *   **可视化方法：特征流形分布 (t-SNE Manifold Progression)**
     *   **做法：** 对比 `LSNet` 与 `Static-Baseline` 在网络不同深度（Stage 1, Stage 2, Stage 3）的特征分布。
     *   **论点：** 
         *   展示 `LSNet` 的特征在进入 RepVGGDW+SE 层后，类内距离（Intra-class distance）迅速收敛，说明该偶数层极大地增强了类内的特征一致性。
-        *   证明了“交替机制”能更有效地迫使学生网络在蒸馏过程中学到更强的判别性特征。
+        *   证明了“交替机制”能更有效地迫使学生网络在蒸馏过程中学到更强的判别性特征。 -->

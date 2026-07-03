@@ -28,6 +28,13 @@ for mode in "${MODES[@]}"; do
   
   for temp in "${TEMPS[@]}"; do
     for alpha in "${ALPHAS[@]}"; do
+
+      # if [ "${mode}" = "hetero" ] && [ "${temp}" = "2.0" ]; then
+      #   if [ "${alpha}" = "0.3" ] || [ "${alpha}" = "0.5" ]; then
+      #     echo ">>> [Skip] 检测到已完成任务，跳过: mode=${mode} | temp=${temp} | alpha=${alpha}"
+      #     continue
+      #   fi
+      # fi
       echo "------------------------------------------------------------"
       echo " 运行网格搜索任务: mode=${mode} | kd_temperature=${temp} | kd_alpha=${alpha}"
       echo "------------------------------------------------------------"

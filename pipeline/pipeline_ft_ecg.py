@@ -11,13 +11,13 @@ import json
 from torch.utils.data import DataLoader
 from torch.optim.lr_scheduler import LambdaLR
 
-from model.model_code_default import (LSTransECG, NN_default,
-                            Cutmix, Cutmix_ECG, Cutmix_ECG_student,
-                            mask_ecg_signal)
+from model.model_code_default import (Cutmix, Cutmix_ECG, Cutmix_ECG_student,
+                                      mask_ecg_signal as mask_ecg_signal_legacy)
 from ablation_model.model_ablation import *
 from tools.pytorchtools import EarlyStopping
 from tools.evaluation import print_result, find_thresholds
 from tools.datacollection import ECGfinetunedataset_loading
+
 
 def setup_seed(seed):
     torch.manual_seed(seed)
@@ -94,12 +94,37 @@ def load_pretrained_model(net, path, args):
     pretrained_dict = torch.load(path, map_location=args.device)
     model_dict = net.state_dict()
     new_pretrained_dict = {}
+    
     for k, v in pretrained_dict.items():
+        target_key = None
+        # 标准层级对齐
         if k in model_dict:
-            new_pretrained_dict[k] = v
+            target_key = k
         elif f"backbone.{k}" in model_dict:
-            new_pretrained_dict[f"backbone.{k}"] = v
+            target_key = f"backbone.{k}"
+        else:
+            # 智能映射 1: 映射 A-2 消融 (lkp.cv -> cv)
+            mapped_k = k
+            if "lkp.cv" in k:
+                mapped_k = k.replace("lkp.cv", "cv")
+            # 智能映射 2: 映射 B-2 深度可分离消融 (mixer.conv -> mixer.conv_dw)
+            elif "mixer.conv" in k and "mixer.conv1" not in k:
+                mapped_k = k.replace("mixer.conv", "mixer.conv_dw")
+            
+            if mapped_k in model_dict:
+                target_key = mapped_k
+            elif f"backbone.{mapped_k}" in model_dict:
+                target_key = f"backbone.{mapped_k}"
+                
+        if target_key is not None:
+            # 安全防线：校验 shape 必须一致，防止结构改变时的形状错误引发崩溃
+            if v.shape == model_dict[target_key].shape:
+                new_pretrained_dict[target_key] = v
+            else:
+                print(f"[Smart Pretrain Info] Shape mismatch for '{target_key}': "
+                      f"Pretrained {v.shape} vs Model {model_dict[target_key].shape}. Skipping mapping.")
 
+    # 剔除分类器，完成其余共有层载入
     pretrained_dict = {k: v for k, v in new_pretrained_dict.items() if k.find('classifier.1') < 0}
     model_dict.update(pretrained_dict)
     net.load_state_dict(model_dict)
@@ -283,7 +308,12 @@ def train_student(args, fold_idx=0):
     batch_size = args.batch_size
     args.learning_rate = 0.002
     fold_suffix = f"_fold{fold_idx}" if fold_idx is not None else ""
-    checkpoint_name = f"{args.ft_dataset}_student_{args.mode}_{args.ranklist}_leads{args.leads_for_student}_seed{args.seed}{fold_suffix}"
+    ablation_suffix = ""
+    if getattr(args, 'ablation_odd', 'none') != 'none':
+        ablation_suffix += f"_odd_{args.ablation_odd}"
+    if getattr(args, 'ablation_even', 'none') != 'none':
+        ablation_suffix += f"_even_{args.ablation_even}"
+    checkpoint_name = f"{args.ft_dataset}_student_{args.mode}_{args.ranklist}_leads{args.leads_for_student}{ablation_suffix}_seed{args.seed}{fold_suffix}"
 
     dataset_train, dataset_valid, dataset_test = ECGfinetunedataset_loading(args=args, fold_idx=fold_idx)
     actual_input_length = dataset_train[0][0].shape[-1]

@@ -1,7 +1,6 @@
 # LSTrans: Efficient Knowledge Transfer for Lightweight and Automated ECG Classification
 
 [![Pytorch](https://img.shields.io/badge/PyTorch-v1.12+-EE4C2C.svg?style=flat-square&logo=pytorch)](https://pytorch.org/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Conference](https://img.shields.io/badge/BIBM-2026-brightgreen.svg?style=flat-square)](https://ieeebibm.org/)
 
 This is the official PyTorch implementation of **LSTrans** (LSTrans: Efficient Knowledge Transfer for Lightweight and Automated ECG Classification).

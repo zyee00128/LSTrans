@@ -17,7 +17,7 @@ from sklearn.manifold import TSNE
 sns.set_theme(style="white")
 
 
-def plot_kernel_adaptation_heatmap(weights, labels, class_names=None, save_path="kernel_adaptation_heatmap.svg"):
+def plot_kernel_adaptation_heatmap(weights, labels, class_names=None, save_path="kernel_adaptation_heatmap.pdf"):
     """
     动态卷积核空间分布热力图 (Kernel Adaptation Heatmap)
     证明 LKP（动态卷积）生成的权重是根据输入信号的病理特征进行动态自适应调整的。
@@ -26,7 +26,7 @@ def plot_kernel_adaptation_heatmap(weights, labels, class_names=None, save_path=
         weights (np.ndarray): 维度为 [样本数, 卷积核尺寸]
         labels (np.ndarray): 维度为 [样本数, 类别数] 或 [样本数]
         class_names (list of str): 类别名称列表
-        save_path (str): 图像保存路径，默认为 'kernel_adaptation_heatmap.svg'
+        save_path (str): 图像保存路径，默认为 'kernel_adaptation_heatmap.pdf'
     """
     if labels.ndim == 1:
         num_classes = len(np.unique(labels))
@@ -72,7 +72,7 @@ def plot_kernel_adaptation_heatmap(weights, labels, class_names=None, save_path=
     plt.close()
 
 
-def plot_feature_enhancement(original_signal, feat_before_ska, feat_after_ska, save_path="feature_enhancement.svg"):
+def plot_feature_enhancement(original_signal, feat_before_ska, feat_after_ska, save_path="feature_enhancement.pdf"):
     """
     SKA 特征增强细节对比图 (Feature Enhancement Map)
     展示在 ECG 关键波群区（如 QRS 复合波、P 波），经过 SKA 聚合前后的特征信噪比与边缘锐度变化。
@@ -81,7 +81,7 @@ def plot_feature_enhancement(original_signal, feat_before_ska, feat_after_ska, s
         original_signal (np.ndarray): [时间步], 原始单通道或单导联 ECG 信号
         feat_before_ska (np.ndarray): [时间步], 经过 SKA 聚合前的静态特征
         feat_after_ska (np.ndarray): [时间步], 经过 SKA 聚合强化后的动态特征
-        save_path (str): 图像保存路径，默认为 'feature_enhancement.svg'
+        save_path (str): 图像保存路径，默认为 'feature_enhancement.pdf'
     """
     fig, axes = plt.subplots(3, 1, figsize=(12, 8), sharex=True, dpi=300)
     x = np.arange(len(original_signal))
@@ -111,7 +111,7 @@ def plot_feature_enhancement(original_signal, feat_before_ska, feat_after_ska, s
     plt.close()
 
 
-def plot_lead_importance(se_gates, labels, lead_names=None, class_names=None, save_path="lead_importance.svg"):
+def plot_lead_importance(se_gates, labels, lead_names=None, class_names=None, save_path="lead_importance.pdf"):
     """
     导联重要性热力图 (Lead Importance Heatmap)
     展示偶数层 SE 模块作为自适应导联选择器，在不同疾病样本下的导联门控缩放权重。
@@ -121,7 +121,7 @@ def plot_lead_importance(se_gates, labels, lead_names=None, class_names=None, sa
         labels (np.ndarray): 维度为 [样本数, 类别数]
         lead_names (list of str, optional): 12导联名称
         class_names (list of str, optional): 类别名称列表
-        save_path (str): 图像保存路径，默认为 'lead_importance.svg'
+        save_path (str): 图像保存路径，默认为 'lead_importance.pdf'
     """
     if lead_names is None:
         lead_names = ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"]
@@ -161,7 +161,7 @@ def plot_lead_importance(se_gates, labels, lead_names=None, class_names=None, sa
     plt.close()
 
 
-def plot_erf_growth(model_erf, homogeneous_erf, layer_names=None, save_path="erf_growth.svg"):
+def plot_erf_growth(model_erf, homogeneous_erf, layer_names=None, save_path="erf_growth.pdf"):
     """
     逐层有效感受野扩展对比 (Layer-wise ERF Growth)
     展示奇偶交替架构相较于静态同构堆叠在感受野建模上的“阶梯式”扩大优势。
@@ -170,7 +170,7 @@ def plot_erf_growth(model_erf, homogeneous_erf, layer_names=None, save_path="erf
         model_erf (list or np.ndarray): LSNet 各层的有效感受野范围大小
         homogeneous_erf (list or np.ndarray): 静态同构堆叠网络各层的有效感受野范围大小
         layer_names (list of str, optional): 层级名称列表
-        save_path (str): 图像保存路径，默认为 'erf_growth.svg'
+        save_path (str): 图像保存路径，默认为 'erf_growth.pdf'
     """
     sns.set_theme(style="whitegrid")
     layers = np.arange(1, len(model_erf) + 1)
@@ -197,7 +197,7 @@ def plot_erf_growth(model_erf, homogeneous_erf, layer_names=None, save_path="erf
     plt.close()
 
 
-def plot_manifold_progression(features_by_stage, labels, class_names=None, save_path="manifold_progression.svg"):
+def plot_manifold_progression(features_by_stage, labels, class_names=None, save_path="manifold_progression.pdf"):
     """
     多阶段特征流形演进图 (t-SNE Manifold Progression)
     展示“交替机制”对类内特征一致性（类内距离收敛）和类间边界清晰化的渐进式提纯过程。
@@ -206,7 +206,7 @@ def plot_manifold_progression(features_by_stage, labels, class_names=None, save_
         features_by_stage (dict): 阶段名与特征映射。键如 'Stage 1'，值为二维特征数组 [样本数, 特征维度]
         labels (np.ndarray): 维度为 [样本数, 类别数] 或 [样本数]
         class_names (list of str, optional): 类别名称列表
-        save_path (str): 图像保存路径，默认为 'manifold_progression.svg'
+        save_path (str): 图像保存路径，默认为 'manifold_progression.pdf'
     """
     stages = list(features_by_stage.keys())
     num_stages = len(stages)

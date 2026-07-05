@@ -28,7 +28,7 @@ This is the official PyTorch implementation of **LSTrans** (LSTrans: Efficient K
 ## ⚙️ Model Architecture
 
 <p align="center">
-  <img src="LSTrans_framework.pdf" alt="LSTrans Architecture" width="85%">
+  <img src="LSTrans_framework.png" alt="LSTrans Architecture" width="85%">
 </p>
 <p align="center"><em>Figure 1: Overall architecture of the proposed LSTrans framework.</em></p>
 

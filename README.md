@@ -40,17 +40,27 @@ This is the official PyTorch implementation of **LSTrans** (LSTrans: Efficient K
 
 ```directory
 LSTrans4BIBM/
-├── configs/             # Configuration files (.yaml or .json)
-├── datasets/            # Dataset loaders and preprocessing scripts
-│   ├── __init__.py
-│   └── dataset_loader.py
-├── models/              # Model architectures
-│   ├── __init__.py
-│   ├── lstrans.py       # Core LSTrans model implementation
-│   └── baselines.py     # Benchmark models for comparison
-├── utils/               # Utility functions (metrics, loss, logging)
-├── docs/                # Figures and supplemental files
-├── train.py             # Script for model training
-├── test.py              # Script for model evaluation
-├── requirements.txt     # Python environment dependencies
+├── datasets/              # Model architectures for ablation experiment
+│   ├── idea.md
+│   ├── lsnet_ablation.py
+│   └── model_ablation.py
+├── data_processing/       # Dataset preprocessing pipeline (ignore)
+├── model/                 # Model architectures
+│   ├── Lora_layer_default.py
+│   ├── lsnet_se.py
+│   ├── ska_ecg.py
+│   └── model_code_degault.py
+├── pipeline/              # Pipeline for pretrain and fine-tuning
+│   ├── pipeline_ft_ecg.py
+│   └── pipeline_pretrain_ecg.py
+├── tools/                 # Tools for the experient
+│   ├── datacollection.py  # Dataset loader pipeline
+│   ├── evalution.py
+│   ├── pytorchtools.py
+│   └── visualization.py
+├── run_visualization.py
+├── main_ecg.py
+├── main(_auto1/_auto2).sh
+├── picture of the paper
+├── requirements.txt
 └── README.md

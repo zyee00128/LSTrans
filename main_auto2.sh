@@ -1,7 +1,7 @@
 ROOT_DIR="/home/xcy/zy/LSTrans"
 DATASET_DIR="/data/xcy_group/zy/Data/G12EC_PTBXL_Ningbo_Chapman"
 PRETRAIN_DIR="/data/xcy_group/zy/Data/Code15_preprocessing"
-DEVICE="cuda:5"
+DEVICE="cuda:3"
 KFOLD=2
 
 # 基础训练命令模板
@@ -10,7 +10,7 @@ BASE_CMD="python /home/xcy/zy/LSTrans/main_ecg.py \
   --dataset_dir ${DATASET_DIR} \
   --pretrain_dataset ${PRETRAIN_DIR} \
   --device ${DEVICE} \
-  --preload_devices cuda:5 cuda:3 cuda:2 cuda:1 cuda:0 \
+  --preload_devices cuda:3 cuda:0 \
   --patience 20"
 
 # # ==============================================================================
@@ -22,7 +22,7 @@ BASE_CMD="python /home/xcy/zy/LSTrans/main_ecg.py \
 # echo "=============================================================================="
 # echo -e "\n>>> [Phase 2/3] 开始进行 4 种核心组合完整实验"
 
-# MODES=("homo" "hetero")
+# MODES=("hetero" "homo")
 # FINETUNES=("lora" "ft")
 
 # for mode in "${MODES[@]}"; do
@@ -53,7 +53,8 @@ BASE_CMD="python /home/xcy/zy/LSTrans/main_ecg.py \
 echo -e "\n>>> [Phase 3/3] 开始运行消融实验"
 
 # --- 4.1 奇数层组件消融 (Odd Layers Components Ablation) ---
-ODD_ABLATIONS=("a1" "a2" "a3")
+# ODD_ABLATIONS=("a1" "a2" "a3")
+ODD_ABLATIONS=("a1")
 
 for odd in "${ODD_ABLATIONS[@]}"; do
   echo "------------------------------------------------------------"

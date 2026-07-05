@@ -1,32 +1,36 @@
-# LSTrans: [在此处填写您的论文完整标题 / Full Title of Your BIBM Paper]
+# LSTrans: Efficient Knowledge Transfer for Lightweight and Automated ECG Classification
 
 [![Pytorch](https://img.shields.io/badge/PyTorch-v1.12+-EE4C2C.svg?style=flat-square&logo=pytorch)](https://pytorch.org/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![Conference](https://img.shields.io/badge/BIBM-2026-brightgreen.svg?style=flat-square)](https://ieeebibm.org/)
 
-This is the official PyTorch implementation of **LSTrans** ([此处可填写模型英文全称，例如：Long-Short-term Transformer / Local-Spatial Transformer]), presented at the IEEE International Conference on Bioinformatics and Biomedicine (BIBM 2026).
+This is the official PyTorch implementation of **LSTrans** (LSTrans: Efficient Knowledge Transfer for Lightweight and Automated ECG Classification).
 
 ---
 
 ## 📌 Overview
 
-`LSTrans` is a novel Transformer-based framework designed for `[填写您的具体任务，例如：medical image segmentation / genomic sequence classification / single-cell RNA-seq analysis]`. 
+`LSTrans` is a novel Transformer-based framework designed for `Automated Electrocardiogram Classification`. 
 
-### Key Contributions:
-* **`[创新点 1]`**: `[简要描述第一个核心创新，例如：Introduced a hybrid Long-Short temporal coupling mechanism to capture both multi-scale local biological patterns and long-range dependencies.]`
-* **`[创新点 2]`**: `[例如：Developed a parameter-efficient sparse attention block to significantly reduce the computational cost on high-dimensional biomedical data.]`
-* **`[实验效果]`**: Achieves competitive performance on `[填写的测试数据集名称]` datasets compared to various state-of-the-art baselines.
+### Key features:
+* Refactored 1D-LSNet for ECG Analysis
+* Interleaved Architecture for Feature Synergy.
+* Exploration of Diverse Distillation Strategies.
+
+### datasets
+* The teacher model was pre-trained on the CODE-15 dataset, which can be downloaded from:
+(https://zenodo.org/records/4916206) 
+* The pre-trained backbones are available on [Hugging Face], which can be downloaded from:
+(https://huggingface.co/KAZABANA/Foundation-Models-for-ECG-classification/tree/main).
 
 ---
 
 ## ⚙️ Model Architecture
 
 <p align="center">
-  <img src="docs/pipeline.png" alt="LSTrans Architecture" width="85%">
+  <img src="LSTrans_framework.pdf" alt="LSTrans Architecture" width="85%">
 </p>
 <p align="center"><em>Figure 1: Overall architecture of the proposed LSTrans framework.</em></p>
-
-*(请在本地新建 `docs` 文件夹，并将您的模型架构图命名为 `pipeline.png` 放入其中)*
 
 ---
 

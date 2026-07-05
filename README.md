@@ -17,11 +17,13 @@ This is the official PyTorch implementation of **LSTrans** (LSTrans: Efficient K
 * Interleaved Architecture for Feature Synergy.
 * Exploration of Diverse Distillation Strategies.
 
-### datasets
+### Datasets and Checkpoints
 * The teacher model was pre-trained on the CODE-15 dataset, which can be downloaded from:
 (https://zenodo.org/records/4916206) 
 * The pre-trained backbones are available on [Hugging Face], which can be downloaded from:
 (https://huggingface.co/KAZABANA/Foundation-Models-for-ECG-classification/tree/main).
+* The checkpoints of the teacher model, which can be downloaded from: Anonymous url
+<!-- (https://huggingface.co/Zoe11111/Multimodel4Heart/tree/main) -->
 
 ---
 
